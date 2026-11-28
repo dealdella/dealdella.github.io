@@ -152,27 +152,34 @@ button { font: inherit; }
 .ferramentas input:focus,
 .ferramentas select:focus { outline: 3px solid var(--verde); outline-offset: 1px; border-color: var(--verde); }
 
-/* Rola na horizontal no celular; o degradê na borda direita mostra que há mais chips */
+/* Chips de categoria (redesenho 2026-11-28): compactos e SEM rolagem. Quebram em linhas e sempre aparecem inteiros; antes rolavam na
+   horizontal com degradê na borda, e com 8 grupos mais "Todos" o último chip ficava cortado. Ordem e Salvos ficam à direita. */
 .chips {
-  display: flex; gap: var(--space-sm); overflow-x: auto; padding-block: 6px 10px; padding-right: 32px; scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  display: flex; flex-wrap: wrap; gap: 6px; padding-block: 8px;
 }
-.chips::-webkit-scrollbar { display: none; }
 .chip {
-  flex: none; min-height: 44px; padding: 6px 14px;
-  border: 2px solid var(--tinta); background: none; border-radius: var(--radius-full);
-  font-size: .875rem; white-space: nowrap; color: var(--tinta); cursor: pointer;
+  flex: none; min-height: 36px; padding: 4px 13px;
+  border: 1.5px solid var(--tinta); background: none; border-radius: var(--radius-full);
+  font-size: .8125rem; font-weight: 600; line-height: 1.2; white-space: nowrap; color: var(--tinta); cursor: pointer;
   transition: all var(--transition);
 }
 .chip.ativo { background: var(--tinta); color: var(--base); }
 /* Chips à esquerda e ordem + Salvos à direita, na mesma linha (pedido do usuário, 2026-11-12).
-   Ordem e Salvos ficam fora da rolagem dos chips: nunca aparecem cortados */
+   Ordem e Salvos ficam fora do bloco dos chips: nunca aparecem cortados */
 .filtros-linha { display: flex; align-items: center; gap: 12px; }
 .filtros-linha .chips { flex: 1; min-width: 0; }
 .filtros-linha .ferramentas { flex: none; }
+.filtros-linha .ferramentas select { min-height: 36px; padding: 4px 10px; font-size: .8125rem; }
 .ferramentas .salvos { flex: none; }
 .chip:hover:not(.ativo) { border-color: var(--gold); color: var(--gold); }
+/* tela de toque: alvo de 44 px (WCAG 2.5.8 recomenda); mouse usa o chip compacto */
+@media (pointer: coarse) { .chip, .filtros-linha .ferramentas select { min-height: 44px; } }
+/* tablet: os chips ocupam a largura toda; ordem e Salvos vêm na linha de baixo, à direita */
+@media (max-width: 900px) {
+  .filtros-linha { flex-wrap: wrap; row-gap: 0; }
+  .filtros-linha .chips { flex-basis: 100%; }
+  .filtros-linha .ferramentas { margin-left: auto; padding-bottom: 8px; }
+}
 
 /* ===== Aviso de afiliado ===== */
 /* Aviso de publicidade: texto simples no topo, antes das ofertas (Guia CONAR 2026 cobre afiliados) */
@@ -443,12 +450,11 @@ main { padding-bottom: var(--space-lg); }
   /* no celular não cabe ao lado da grade de chips: ordem e Salvos vêm logo abaixo dela */
   .filtros-linha { flex-direction: column; align-items: stretch; gap: 0; }
   .filtros-linha .ferramentas { padding-bottom: 8px; }
-  /* poucos grupos: grade de 3 colunas no celular, todos visíveis, sem rolagem nem chip cortado */
-  .chips {
-    display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; padding-right: 0;
-    -webkit-mask-image: none; mask-image: none;
-  }
-  .chip { min-width: 0; padding-inline: 8px; }
+  /* celular: grade de 3 colunas, todos os chips visíveis, texto que quebra em 2 linhas ("Bebês e Crianças") em vez de cortar */
+  .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-block: 8px; }
+  .chip { min-width: 0; padding: 4px 6px; font-size: .78125rem; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+  .filtros-linha .chips { flex-basis: auto; }
+  .filtros-linha .ferramentas { margin-left: 0; }
 }
 
 /* ===== Movimento reduzido ===== */
