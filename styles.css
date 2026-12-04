@@ -140,6 +140,13 @@ button { font: inherit; }
 .nav-links a { font-size: .875rem; font-weight: 600; color: var(--ink-muted); padding: 12px 4px; }
 .nav-links a:hover { color: var(--gold); }
 
+/* Redes e canais no topo: só os ícones (rótulo no aria-label e no title), para quem chega no site achar e seguir rápido */
+.header-canais { display: flex; align-items: center; gap: 4px; flex-shrink: 0; margin-left: auto; }
+.header-canais + .nav-links { margin-left: var(--space-sm, 8px); }
+.header-canais a { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; color: var(--ink-muted); transition: color .15s, background-color .15s; }
+.header-canais a:hover, .header-canais a:focus-visible { color: var(--gold); background-color: rgba(255, 255, 255, .7); }
+.header-canais svg { width: 20px; height: 20px; fill: currentColor; }
+
 .ferramentas { display: flex; gap: 12px; align-items: center; padding-block: 4px; }
 .ferramentas input,
 .ferramentas select {
@@ -442,6 +449,9 @@ main { padding-bottom: var(--space-lg); }
   .header-inner { padding-block: 6px; }
   .logo-img { width: 40px; height: 40px; }
   .logo span { font-size: 1.25rem; }
+  .header-canais { gap: 0; }
+  .header-canais a { width: 34px; height: 34px; }
+  .header-canais svg { width: 19px; height: 19px; }
   .barra-filtros { position: static; }      /* opção A: fixo no celular só logo e busca */
   .barra-filtros { background-image: none; }   /* no celular a barra de filtros rola e quebra em linhas: a foto fica só no header */
   html { scroll-padding-top: 130px; }
@@ -462,4 +472,10 @@ main { padding-bottom: var(--space-lg); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
   .botao::after { opacity: .6; }
+}
+
+@media (max-width: 400px) {
+  .logo span { font-size: 1.05rem; }
+  .logo { gap: 6px; }
+  .header-canais a { width: 30px; height: 30px; }
 }
