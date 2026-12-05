@@ -322,6 +322,27 @@ main { padding-bottom: var(--space-lg); }
 .antigo .botao { background: var(--cinza); color: var(--branco); box-shadow: none; }
 .antigo .botao::before, .antigo .botao::after { display: none; }
 .antigo .card { opacity: .94; }
+
+/* Botão por loja (ADR-018): Mercado Livre segue dourado; Shein preto; Shopee laranja. Os achados antigos continuam cinza. */
+.card[data-loja="shein"] .botao {
+  background: linear-gradient(135deg, #2B2B2B, #000000, #1C1C1C, #2B2B2B); background-size: 300% 300%; background-position: 0 50%;
+  color: #FFFFFF;
+  box-shadow: 0 0 8px rgba(0, 0, 0, .5), 0 0 16px rgba(0, 0, 0, .3), inset 0 0 8px rgba(255, 255, 255, .14);
+}
+.card[data-loja="shein"] .botao::after { box-shadow: 0 0 14px rgba(0, 0, 0, .7), 0 0 28px rgba(0, 0, 0, .4), 0 0 48px rgba(0, 0, 0, .25); }
+.card[data-loja="shein"] .botao::before { color: #FFFFFF; text-shadow: none; }
+.card[data-loja="shein"] .botao:hover { color: #FFFFFF; }
+.card[data-loja="shopee"] .botao {
+  background: linear-gradient(135deg, #EE5A34, #D93C17, #C93212, #EE5A34); background-size: 300% 300%; background-position: 0 50%;
+  color: #FFFFFF; text-shadow: 0 1px 1px rgba(0, 0, 0, .35);
+  box-shadow: 0 0 8px rgba(238, 77, 45, .6), 0 0 16px rgba(238, 77, 45, .4), inset 0 0 8px rgba(255, 255, 255, .25);
+}
+.card[data-loja="shopee"] .botao::after { box-shadow: 0 0 14px rgba(255, 110, 70, .8), 0 0 28px rgba(238, 77, 45, .6), 0 0 48px rgba(238, 77, 45, .4); }
+.card[data-loja="shopee"] .botao::before { color: #FFFFFF; text-shadow: 0 0 6px #FFB199; }
+.card[data-loja="shopee"] .botao:hover { color: #FFFFFF; }
+.antigo .card[data-loja="shein"] .botao, .antigo .card[data-loja="shopee"] .botao { background: var(--cinza); color: var(--branco); box-shadow: none; text-shadow: none; }
+.antigo .card[data-loja="shein"] .botao::before, .antigo .card[data-loja="shein"] .botao::after,
+.antigo .card[data-loja="shopee"] .botao::before, .antigo .card[data-loja="shopee"] .botao::after { display: none; }
 .antigo .selo { background: var(--cinza); box-shadow: none; }
 
 @keyframes ledPulse { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
