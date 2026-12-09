@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Postar no TikTok | Deal Della</title>
+<link rel="icon" type="image/png" href="../assets/logo-dd.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<style>
+.tk{max-width:720px;margin:0 auto;padding:28px 20px 64px;line-height:1.55}
+.tk h1{font-family:'Bricolage Grotesque',sans-serif;margin:12px 0 4px}
+.tk .sub{opacity:.8;margin:0 0 20px}
+.tk .card{border:1px solid rgba(127,127,127,.35);border-radius:14px;padding:18px;margin:16px 0}
+.tk .criador{display:flex;align-items:center;gap:12px}
+.tk .criador img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.tk video{width:100%;max-height:520px;border-radius:12px;background:#000}
+.tk label.campo{display:block;font-weight:600;margin:14px 0 6px}
+.tk textarea,.tk select{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid rgba(127,127,127,.5);font:inherit;background:transparent;color:inherit}
+.tk select option{color:#111}
+.tk .linha{display:flex;align-items:center;gap:10px;margin:8px 0}
+.tk .linha.off{opacity:.45}
+.tk .ajuda{font-size:.88rem;opacity:.8;margin:4px 0 0}
+.tk .aviso{font-size:.9rem;padding:10px 12px;border-radius:10px;background:rgba(255,200,0,.12);margin:10px 0}
+.tk .erro{color:#e5484d;font-weight:600}
+.tk .ok{color:#30a46c;font-weight:600}
+.tk button{font:inherit;font-weight:700;padding:12px 18px;border-radius:999px;border:0;cursor:pointer;background:#fe2c55;color:#fff}
+.tk button.sec{background:transparent;border:1px solid rgba(127,127,127,.6);color:inherit}
+.tk button:disabled{opacity:.45;cursor:not-allowed}
+.tk .esconde{display:none}
+</style>
+</head>
+<body>
+<main class="tk">
+<a href="../"><img src="../assets/logo-dd.png" alt="Deal Della" width="48" height="48"></a>
+<h1>Postar no TikTok</h1>
+<p class="sub">O Deal Della prepara o vídeo da oferta. Você revisa, escolhe as opções e decide se posta na sua conta do TikTok.</p>
+
+<section class="card" id="conta">
+  <div class="criador esconde" id="criador"><img id="foto" alt=""><div><div>Postando como</div><strong id="apelido"></strong></div></div>
+  <p id="semConta">Conecte a conta do TikTok onde os vídeos serão postados.</p>
+  <p><button class="sec" id="btnLogin" type="button">Conectar com o TikTok</button></p>
+  <p class="ajuda">O Deal Della pede só o seu perfil básico e a permissão de postar vídeos que você aprovar nesta página.</p>
+</section>
+
+<section class="card esconde" id="postar">
+  <video id="video" controls playsinline preload="metadata"></video>
+
+  <label class="campo" for="titulo">Legenda</label>
+  <textarea id="titulo" rows="7" maxlength="2200"></textarea>
+  <p class="ajuda"><span id="conta-car">0</span>/2200</p>
+
+  <label class="campo" for="privacidade">Quem pode ver este vídeo</label>
+  <select id="privacidade" required><option value="" selected disabled>Escolha uma opção</option></select>
+  <p class="ajuda" id="ajudaPriv"></p>
+
+  <label class="campo">Permitir que os usuários</label>
+  <div class="linha" id="lComentario"><input type="checkbox" id="comentario"><label for="comentario">Comentem</label></div>
+  <div class="linha" id="lDueto"><input type="checkbox" id="dueto"><label for="dueto">Façam dueto</label></div>
+  <div class="linha" id="lCostura"><input type="checkbox" id="costura"><label for="costura">Usem em costura (Stitch)</label></div>
+
+  <label class="campo">Divulgação de conteúdo comercial</label>
+  <div class="linha"><input type="checkbox" id="comercial"><label for="comercial">Este vídeo promove uma marca, um produto ou um serviço</label></div>
+  <div id="opcoesComercial" class="esconde">
+    <div class="linha"><input type="checkbox" id="suaMarca"><label for="suaMarca">Sua marca: você promove o seu próprio negócio</label></div>
+    <div class="linha"><input type="checkbox" id="marcaTerceiro"><label for="marcaTerceiro">Conteúdo de marca: você promove outra marca ou um parceiro (inclui link de afiliado)</label></div>
+    <p class="aviso" id="rotuloComercial"></p>
+  </div>
+
+  <p class="ajuda" id="consentimento"></p>
+  <p><button id="btnPostar" type="button" disabled>Postar no TikTok</button></p>
+  <p id="msg" role="status"></p>
+</section>
+
+<p class="erro" id="erroGeral"></p>
+<p class="ajuda"><a href="../termos/">Termos de Serviço</a> · <a href="../privacidade/">Política de Privacidade</a></p>
+</main>
+<script>
+(function () {
+  // sandbox enquanto o app nao e aprovado; na producao troca a client key (publica) pela do app de producao
+  const CFG = { clientKey: 'sbawzq980575r9wuhr', api: 'https://n8n.bgsteam-lab.duckdns.org/webhook/',
+    redirect: 'https://n8n.bgsteam-lab.duckdns.org/webhook/tiktok-callback', escopos: 'user.info.basic,video.publish' };
+  const $ = (id) => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  const item = (q.get('item') || '').replace(/[^A-Za-z0-9_-]/g, '');
+  const ROTULO = { PUBLIC_TO_EVERYONE: 'Todos', MUTUAL_FOLLOW_FRIENDS: 'Amigos (seguidores que você segue)', FOLLOWER_OF_CREATOR: 'Seguidores', SELF_ONLY: 'Só eu' };
+  let criador = null;
+
+  $('btnLogin').onclick = () => {
+    const st = (item || 'sem-item') + '.' + Math.random().toString(36).slice(2, 10);
+    location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({ client_key: CFG.clientKey, scope: CFG.escopos,
+      response_type: 'code', redirect_uri: CFG.redirect, state: st }).toString();
+  };
+  if (q.get('conectado')) $('semConta').textContent = 'Conta conectada.';
+  if (!item) { $('semConta').textContent += ' Para postar, abra o link do vídeo enviado pelo Deal Della.'; return; }
+
+  // Os dados vem do n8n por navegacao (o n8n devolve para esta pagina com os dados no #d=); a barra fica sempre em dealdella.com.br.
+  let D = null;
+  const m = location.hash.match(/^#d=([A-Za-z0-9_-]+)/);
+  if (m) {
+    try { const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((m[1].length + 3) % 4));
+      D = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, (c) => c.charCodeAt(0)))); } catch (e) { D = null; }
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  if (!D) { location.replace(CFG.api + 'tiktok-painel?item=' + encodeURIComponent(item)); return; }
+  if (D.modo === 'status') { mostrarStatus(D); return; }
+  ((d) => {
+    if (!d.ok) { $('erroGeral').textContent = d.erro || 'Não foi possível abrir o vídeo.'; return; }
+    criador = d.criador;
+    $('criador').classList.remove('esconde'); $('semConta').classList.add('esconde');
+    $('foto').src = criador.foto || ''; $('apelido').textContent = criador.apelido + (criador.usuario ? ' (@' + criador.usuario + ')' : '');
+    $('btnLogin').textContent = 'Trocar de conta';
+    const it = d.item;
+    if (it.estado !== 'pendente') { $('erroGeral').textContent = 'Este vídeo já foi enviado ao TikTok (' + it.estado + ').'; return; }
+    if (criador.duracao_max && it.duracao && it.duracao > criador.duracao_max) {
+      $('erroGeral').textContent = 'O vídeo tem ' + Math.round(it.duracao) + ' s e a sua conta aceita até ' + criador.duracao_max + ' s.'; return; }
+    $('postar').classList.remove('esconde');
+    $('video').src = it.video_url; if (it.cover_url) $('video').poster = it.cover_url;
+    $('titulo').value = it.legenda || ''; contar();
+    for (const p of criador.privacidade) { const o = document.createElement('option'); o.value = p; o.textContent = ROTULO[p] || p; $('privacidade').appendChild(o); }
+    [['comentario', 'lComentario', criador.comentario_bloqueado], ['dueto', 'lDueto', criador.dueto_bloqueado], ['costura', 'lCostura', criador.costura_bloqueada]]
+      .forEach(([c, l, off]) => { if (off) { $(c).disabled = true; $(l).classList.add('off'); $(l).title = 'Desligado nas configurações da sua conta do TikTok'; } });
+    atualizar();
+  })(D);
+
+  function contar() { $('conta-car').textContent = $('titulo').value.length; }
+  $('titulo').oninput = contar;
+
+  function atualizar() {
+    const com = $('comercial').checked, sua = $('suaMarca').checked, terc = $('marcaTerceiro').checked;
+    $('opcoesComercial').classList.toggle('esconde', !com);
+    const priv = $('privacidade');
+    const so = [...priv.options].find((o) => o.value === 'SELF_ONLY');
+    if (so) { so.disabled = com && terc; so.textContent = ROTULO.SELF_ONLY + (com && terc ? ' (indisponível para conteúdo de marca)' : ''); }
+    if (com && terc && priv.value === 'SELF_ONLY') priv.value = '';
+    $('rotuloComercial').textContent = !com ? '' : terc ? 'Seu vídeo será marcado como "Parceria paga".'
+      : sua ? 'Seu vídeo será marcado como "Conteúdo promocional".' : 'Escolha pelo menos uma opção.';
+    const musica = '<a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Confirmação de Uso de Música</a>';
+    const marca = '<a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener">Política de Conteúdo de Marca</a>';
+    $('consentimento').innerHTML = 'Ao postar, você concorda com a ' + (com && terc ? marca + ' e a ' : '') + musica + ' do TikTok.';
+    $('ajudaPriv').textContent = priv.value ? '' : 'Nenhuma opção vem marcada: escolha antes de postar.';
+    $('btnPostar').disabled = !priv.value || (com && !sua && !terc);
+  }
+  ['privacidade', 'comercial', 'suaMarca', 'marcaTerceiro'].forEach((id) => { $(id).onchange = atualizar; });
+
+  $('btnPostar').onclick = () => {
+    $('btnPostar').disabled = true; $('msg').className = ''; $('msg').textContent = 'Enviando o vídeo ao TikTok...';
+    const com = $('comercial').checked;
+    const corpo = { item, title: $('titulo').value, privacy_level: $('privacidade').value,
+      disable_comment: !$('comentario').checked, disable_duet: !$('dueto').checked, disable_stitch: !$('costura').checked,
+      brand_organic_toggle: com && $('suaMarca').checked, brand_content_toggle: com && $('marcaTerceiro').checked };
+    location.href = CFG.api + 'tiktok-painel-postar?' + new URLSearchParams(Object.entries(corpo).map(([k, v]) => [k, String(v)])).toString();
+  };
+
+  function mostrarStatus(d) {
+    const e = $('erroGeral');
+    if (d.status === 'PUBLISH_COMPLETE') { e.className = 'ok'; e.textContent = 'Postado no TikTok.'; return; }
+    if (d.status === 'FAILED' || d.status === 'ERRO') { e.className = 'erro'; e.textContent = 'O TikTok não publicou: ' + (d.motivo || 'motivo não informado'); return; }
+    e.className = ''; e.textContent = 'Vídeo enviado. Processando no TikTok (' + d.status + '). Pode levar alguns minutos para aparecer no seu perfil.';
+    setTimeout(() => location.replace(CFG.api + 'tiktok-painel-status?item=' + encodeURIComponent(item)), 6000);
+  }
+})();
+</script>
+</body>
+</html>
